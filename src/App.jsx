@@ -1,5 +1,4 @@
 import React, { useState, useRef } from "react";
-import addTodo from "./AddTodo";
 
 function App() {
   const [todo, setTodo] = useState(""); // 입력한 할 일
@@ -8,11 +7,17 @@ function App() {
   const [editText, setEditText] = useState(""); // 수정 입력값
 
   const idRef = useRef(1);
+  const inputRef = useRef(null);
 
   // 할 일 추가
   const addTodo = () => {
     console.log("addTodo");
-    if (todo.trim() === "") return;
+    if (todo.trim() === "") {
+      alert("메세지를 입력하세요.");
+
+      inputRef.current.focus();
+      return;
+    }
 
     // setList([...list, todo]);
     setList((prev) => [
@@ -43,6 +48,7 @@ function App() {
 
   // 수정 저장
   const saveEdit = () => {
+    if (editText.trim() === "") return;
     setList((prev) =>
       prev.map((item) =>
         item.id === editId ? { ...item, text: editText } : item
@@ -58,14 +64,25 @@ function App() {
     setEditText("");
   };
 
+  // 엔터키 눌렀을때도 todo 추가
+  const handleKeyDown = (e) => {
+    // e : 사용자 행동 감지 이벤트 객체
+    if (e.key === "Enter") addTodo();
+  };
+
   return (
     <div style={{ padding: 20 }}>
       <h1>to-do list</h1>
 
       {/* 입력창 + 버튼 */}
       <input
+        ref={inputRef}
         value={todo}
         onChange={(e) => setTodo(e.target.value)}
+        onKeyDown={handleKeyDown}
+        // onDoubleClick={(e) => {
+        //   console.log(e);
+        // }}
         placeholder="할 일을 입력하세요"
       />
       <button type="button" onClick={addTodo}>

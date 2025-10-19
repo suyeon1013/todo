@@ -9,6 +9,8 @@ function App() {
   const idRef = useRef(1);
   const inputRef = useRef(null);
 
+  const [isComposing, setIsComposing] = useState(false); // 한글 입력 중 여부
+
   // 할 일 추가
   const addTodo = () => {
     console.log("addTodo");
@@ -67,7 +69,11 @@ function App() {
   // 엔터키 눌렀을때도 todo 추가
   const handleKeyDown = (e) => {
     // e : 사용자 행동 감지 이벤트 객체
-    if (e.key === "Enter") addTodo();
+    if (isComposing) return; // 한글 조합 중이면 무시
+    if (e.code === "Enter") {
+      e.preventDefault();
+      addTodo();
+    }
   };
 
   return (
@@ -80,6 +86,8 @@ function App() {
         value={todo}
         onChange={(e) => setTodo(e.target.value)}
         onKeyDown={handleKeyDown}
+        onCompositionStart={() => setIsComposing(true)}
+        onCompositionEnd={() => setIsComposing(false)}
         // onDoubleClick={(e) => {
         //   console.log(e);
         // }}
